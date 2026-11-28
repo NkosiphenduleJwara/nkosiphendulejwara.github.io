@@ -6,6 +6,7 @@
  * height: embeds can't auto-size, so match roughly what the embed dialog suggests.
  */
 window.LINKEDIN_POSTS = [
+    { urn: 'urn:li:ugcPost:7530530621383909377', height: 1237 },
     { urn: 'urn:li:ugcPost:7505186270135042048', height: 1489 },
     { urn: 'urn:li:ugcPost:7487435514753519617', height: 1699 },
     { urn: 'urn:li:share:7478394175374233600', height: 1762 },
