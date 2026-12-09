@@ -63,7 +63,8 @@
                 </figure>
 
                 <ul class="tag-list" aria-label="Features" style="margin-bottom:1.5rem">
-                    <li class="tag">Cross-platform mobile</li>
+                    <li class="tag">Flutter</li>
+                    <li class="tag">Python</li>
                     <li class="tag">AI workout plans</li>
                     <li class="tag">Workout logging</li>
                     <li class="tag">Macro tracking</li>
@@ -81,6 +82,13 @@
                     <li><strong>AI workout plans:</strong> generates a plan by analysing my profile, past workouts and other data insights.</li>
                     <li><strong>Nutrition:</strong> helps me log, track and analyse the macros of the food I eat.</li>
                 </ul>
+
+                <h2>Technical result: a local food database</h2>
+                <p>
+                    The South African food data I needed sat behind a slow external API. I wrote a Python script in Google Colab
+                    that collected it overnight, pausing and retrying until the full dataset was saved. The app ships with that
+                    data locally, so food search runs without network delays.
+                </p>
 
                 <h2>Where it's at</h2>
                 <p>
