@@ -104,11 +104,11 @@
         }
 
         function mailtoHref(email, name) {
-            var body = 'Please add me to the Opti Gainz Track AI closed test.\n\n' +
+            var body = 'Please add me to the Opti Gainz Track closed test.\n\n' +
                 'Play Store email: ' + email + '\n' +
                 'Name: ' + (name || 'Not provided');
             return 'mailto:' + fallbackEmail +
-                '?subject=' + encodeURIComponent('Opti Gainz Track AI - Closed test sign-up') +
+                '?subject=' + encodeURIComponent('Opti Gainz Track - Closed test sign-up') +
                 '&body=' + encodeURIComponent(body);
         }
 

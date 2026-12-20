@@ -55,7 +55,7 @@ Web3Forms says to use. Your own hCaptcha keys need a paid Web3Forms plan.
 2. Open <https://nkosiphendulejwara.tech/delete-account/?app=optigainz>.
 3. Fill the form, tick **I am human**, and press **Send deletion request**.
 4. You should see a green "Request received" message, and an email at `codermpendulo@gmail.com` with a subject like
-   `Opti Gainz Track AI - Account Deletion Request`.
+   `Opti Gainz Track - Account Deletion Request`.
 5. Check the spam folder the first time, then mark it "Not spam".
 
 Test that the check works: try sending **without** ticking the box. The form says

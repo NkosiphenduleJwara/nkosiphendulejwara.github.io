@@ -19,9 +19,29 @@
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
     --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+
+    /* Blueprint background (see "Blueprint grid" below) */
+    --bp-bg: #eef4fb;
+    --bp-line: rgba(37, 99, 235, 0.07);
+    --bp-line-major: rgba(37, 99, 235, 0.14);
+    --bp-glow-line: rgba(37, 99, 235, 0.5);
+    --bp-glow: rgba(59, 130, 246, 0.12);
+    --surface: rgba(255, 255, 255, 0.84);
+    --section-tint: rgba(255, 255, 255, 0.45);
+    --hero-name-from: #1d4ed8;
+    --hero-name-to: #3b82f6;
 }
 
 html.dark-mode {
+    --bp-bg: #0b1626;
+    --bp-line: rgba(125, 180, 255, 0.06);
+    --bp-line-major: rgba(125, 180, 255, 0.13);
+    --bp-glow-line: rgba(125, 190, 255, 0.55);
+    --bp-glow: rgba(59, 130, 246, 0.16);
+    --surface: rgba(17, 24, 39, 0.8);
+    --section-tint: rgba(5, 12, 24, 0.4);
+    --hero-name-from: #60a5fa;
+    --hero-name-to: #a5d8ff;
     --text-dark: #f9fafb;
     --text-light: #d1d5db;
     --background-light: #1f2937;
@@ -37,8 +57,46 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     line-height: 1.6;
     color: var(--text-dark);
-    background-color: var(--background-white);
+    background-color: transparent;
     transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Blueprint grid: fixed behind every page. body::after is a brighter copy of the
+   grid, masked to a circle under the cursor. site.js sets --mx, --my and
+   --bp-glow-on on <html> (fine pointers only, never with reduced motion). */
+html {
+    background-color: var(--bp-bg);
+    transition: background-color 0.3s ease;
+}
+
+body::before,
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+body::before {
+    background-image:
+        linear-gradient(var(--bp-line-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bp-line-major) 1px, transparent 1px),
+        linear-gradient(var(--bp-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bp-line) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+
+body::after {
+    background-image:
+        radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%), var(--bp-glow), transparent 70%),
+        linear-gradient(var(--bp-glow-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bp-glow-line) 1px, transparent 1px);
+    background-size: 100% 100%, 20px 20px, 20px 20px;
+    -webkit-mask-image: radial-gradient(circle 200px at var(--mx, 50%) var(--my, 50%), #000, transparent);
+    mask-image: radial-gradient(circle 200px at var(--mx, 50%) var(--my, 50%), #000, transparent);
+    opacity: var(--bp-glow-on, 0);
+    transition: opacity 0.35s ease;
 }
 
 .container {
@@ -49,12 +107,23 @@ body {
 
 /* Navigation */
 .navbar {
-    background-color: var(--background-white);
     box-shadow: var(--shadow-sm);
     position: sticky;
     top: 0;
     z-index: 1000;
     padding: 1rem 0;
+}
+
+/* Frosted layer lives on a pseudo-element: a backdrop-filter on .navbar itself
+   would stop the fixed mobile .nav-menu from blurring the page behind it. */
+.navbar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
 }
 
 .navbar .container {
@@ -141,36 +210,118 @@ body {
 
 /* Hero Section */
 .hero {
-    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
-    color: white;
-    padding: 120px 0 80px;
-    text-align: center;
+    background: transparent;
+    color: var(--text-dark);
+    padding: 96px 0 80px;
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 3rem;
 }
 
 .hero-content {
-    max-width: 800px;
-    margin: 0 auto;
+    max-width: 640px;
 }
 
 .hero-title {
     font-size: 3.5rem;
     font-weight: 700;
+    line-height: 1.15;
     margin-bottom: 1rem;
+    background: linear-gradient(90deg, var(--hero-name-from), var(--hero-name-to));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
     animation: fadeInUp 0.8s ease;
 }
 
 .hero-subtitle {
     font-size: 1.5rem;
     margin-bottom: 1rem;
-    opacity: 0.95;
+    color: var(--text-dark);
     animation: fadeInUp 0.8s ease 0.2s backwards;
 }
 
 .hero-description {
     font-size: 1.125rem;
     margin-bottom: 2rem;
-    opacity: 0.9;
+    color: var(--text-light);
     animation: fadeInUp 0.8s ease 0.4s backwards;
+}
+
+/* Portrait drawn like a part on a blueprint: frame, dashed offset outline,
+   corner ticks and a drawing label. */
+.hero-portrait {
+    --tick: var(--primary-color);
+    position: relative;
+    justify-self: center;
+    width: min(320px, 100%);
+    margin: 0;
+    padding: 14px;
+    animation: fadeInUp 0.8s ease 0.3s backwards;
+}
+
+html.dark-mode .hero-portrait {
+    --tick: #60a5fa;
+}
+
+.hero-portrait::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px dashed var(--tick);
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.hero-portrait::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--tick), var(--tick)) top left / 22px 2px,
+        linear-gradient(var(--tick), var(--tick)) top left / 2px 22px,
+        linear-gradient(var(--tick), var(--tick)) top right / 22px 2px,
+        linear-gradient(var(--tick), var(--tick)) top right / 2px 22px,
+        linear-gradient(var(--tick), var(--tick)) bottom left / 22px 2px,
+        linear-gradient(var(--tick), var(--tick)) bottom left / 2px 22px,
+        linear-gradient(var(--tick), var(--tick)) bottom right / 22px 2px,
+        linear-gradient(var(--tick), var(--tick)) bottom right / 2px 22px;
+    background-repeat: no-repeat;
+}
+
+.hero-portrait-frame {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--tick);
+    border-radius: 4px;
+    box-shadow: 0 18px 40px -18px rgba(37, 99, 235, 0.45);
+}
+
+/* Zoom toward the face, anchored at the top so the head keeps some headroom. */
+.hero-portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    transform: scale(1.4);
+    transform-origin: 50% 0;
+}
+
+.hero-portrait figcaption {
+    position: absolute;
+    left: 14px;
+    bottom: -1.9rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tick);
 }
 
 .btn {
@@ -184,13 +335,12 @@ body {
 }
 
 .btn-primary {
-    background-color: var(--background-white);
-    /* color: var(--primary-color); */
-    color: var(--text-dark);
+    background-color: var(--primary-color);
+    color: #fff;
+    border: 2px solid var(--primary-color);
 }
 
 .btn-primary:hover {
-    transform: translateY(-2px);
     box-shadow: var(--shadow-lg);
 }
 
@@ -220,7 +370,7 @@ section {
 
 /* About Section */
 .about {
-    background-color: var(--background-white);
+    background-color: transparent;
 }
 
 .about-content {
@@ -237,7 +387,7 @@ section {
 
 /* Skills Section */
 .skills {
-    background-color: var(--background-light);
+    background-color: var(--section-tint);
 }
 
 .skills-grid {
@@ -248,7 +398,9 @@ section {
 }
 
 .skill-card {
-    background-color: var(--background-white);
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     padding: 2rem;
     border-radius: 12px;
     box-shadow: var(--shadow-md);
@@ -257,7 +409,6 @@ section {
 }
 
 .skill-card:hover {
-    transform: translateY(-5px);
     box-shadow: var(--shadow-xl);
 }
 
@@ -279,7 +430,7 @@ section {
 
 /* Experience Section */
 .experience {
-    background-color: var(--background-white);
+    background-color: transparent;
 }
 
 .timeline {
@@ -312,7 +463,7 @@ section {
     height: 12px;
     border-radius: 50%;
     background-color: var(--primary-color);
-    border: 3px solid var(--background-white);
+    border: 3px solid var(--bp-bg);
     box-shadow: 0 0 0 2px var(--primary-color);
 }
 
@@ -347,7 +498,7 @@ section {
 
 /* Education Section */
 .education {
-    background-color: var(--background-light);
+    background-color: var(--section-tint);
 }
 
 .education-grid {
@@ -358,7 +509,9 @@ section {
 }
 
 .education-card {
-    background-color: var(--background-white);
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     padding: 2rem;
     border-radius: 12px;
     box-shadow: var(--shadow-md);
@@ -367,7 +520,6 @@ section {
 }
 
 .education-card:hover {
-    transform: translateY(-5px);
     box-shadow: var(--shadow-xl);
 }
 
@@ -395,12 +547,12 @@ section {
 
 /* Recent Updates Section */
 .updates {
-    background-color: var(--background-light);
+    background-color: var(--section-tint);
 }
 
 /* Contact Section */
 .contact {
-    background-color: var(--background-white);
+    background-color: transparent;
 }
 
 .contact-content {
@@ -434,7 +586,6 @@ section {
 }
 
 .contact-item:hover {
-    transform: translateY(-3px);
     box-shadow: var(--shadow-md);
 }
 
@@ -453,25 +604,28 @@ section {
 }
 
 .contact-item a {
-    color: var(--primary-color);
+    color: var(--link-color);
     text-decoration: none;
     transition: color 0.3s ease;
 }
 
 .contact-item a:hover {
-    color: var(--secondary-color);
+    color: var(--link-color);
+    text-underline-offset: 3px;
     text-decoration: underline;
 }
 
 /* Delete Account Section */
 .account-deletion {
-    background-color: var(--background-light);
+    background-color: var(--section-tint);
 }
 
 .account-deletion-content {
     max-width: 800px;
     margin: 0 auto;
-    background-color: var(--background-white);
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 2rem;
@@ -568,7 +722,8 @@ section {
 .account-deletion-note a,
 .app-card a,
 .info-tile a {
-    color: var(--accent-color);
+    color: var(--link-color);
+    text-underline-offset: 3px;
 }
 
 .account-deletion-status {
@@ -581,7 +736,9 @@ section {
 .footer {
     /* background-color: var(--text-dark); */
     
-    background-color: var(--background-white);
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     box-shadow: var(--shadow-sm);
     /* color: white; */
     text-align: center;
@@ -607,7 +764,10 @@ section {
         left: -100%;
         top: 60px;
         flex-direction: column;
-        background-color: var(--background-white);
+        background-color: var(--surface);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border-color);
         width: 100%;
         text-align: center;
         transition: left 0.3s ease;
@@ -622,14 +782,27 @@ section {
 
     .nav-menu li {
         margin: 0;
-        padding: 1rem 0;
+        padding: 0.35rem 1.5rem;
         width: 100%;
     }
 
     .nav-menu a {
         display: block;
-        padding: 0.5rem;
+        padding: 0.75rem;
         font-size: 1.125rem;
+        border-radius: 10px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-menu a:hover,
+    .nav-menu a:focus-visible {
+        background-color: rgba(37, 99, 235, 0.1);
+    }
+
+    html.dark-mode .nav-menu a:hover,
+    html.dark-mode .nav-menu a:focus-visible {
+        background-color: rgba(96, 165, 250, 0.14);
+        color: #93c5fd;
     }
 
     .dark-mode-toggle {
@@ -643,6 +816,25 @@ section {
 }
 
 @media (max-width: 768px) {
+
+    .hero {
+        text-align: center;
+        padding-top: 64px;
+    }
+
+    .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+    }
+
+    .hero-portrait {
+        order: -1;
+        width: min(240px, 70%);
+    }
+
+    .hero-content {
+        margin: 0 auto;
+    }
 
     .hero-title {
         font-size: 2.5rem;
@@ -756,25 +948,35 @@ textarea:focus-visible {
 }
 
 .btn-outline {
-    background: transparent;
-    color: #fff;
-    border: 2px solid rgba(255, 255, 255, 0.8);
+    background: var(--surface);
+    color: var(--text-dark);
+    border: 2px solid var(--primary-color);
     margin-left: 0.5rem;
 }
 
 .btn-outline:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(37, 99, 235, 0.12);
+}
+
+html.dark-mode .btn-outline {
+    border-color: #60a5fa;
 }
 
 .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 0.75rem;
 }
 
 .hero-actions .btn-outline {
     margin-left: 0;
+}
+
+@media (max-width: 768px) {
+    .hero-actions {
+        justify-content: center;
+    }
 }
 
 .btn-solid {
@@ -790,17 +992,17 @@ textarea:focus-visible {
 
 .btn-solid:hover {
     background-color: var(--secondary-color);
-    transform: translateY(-1px);
 }
 
 .text-link {
-    color: var(--primary-color);
+    color: var(--link-color);
     font-weight: 600;
     text-decoration: none;
 }
 
 .text-link:hover {
     text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 /* Tags */
@@ -814,18 +1016,24 @@ textarea:focus-visible {
 }
 
 .tag {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    padding: 0.2rem 0.6rem;
+    padding: 0.22rem 0.65rem;
     border-radius: 999px;
-    background-color: var(--background-light);
-    color: var(--primary-color);
-    border: 1px solid var(--border-color);
+    background-color: #dbeafe;
+    color: #1e3a8a;
+    border: 1px solid #bfdbfe;
+}
+
+html.dark-mode .tag {
+    background-color: rgba(96, 165, 250, 0.14);
+    color: #bfdbfe;
+    border-color: rgba(96, 165, 250, 0.32);
 }
 
 /* Project gallery */
 .projects {
-    background-color: var(--background-white);
+    background-color: transparent;
 }
 
 .project-grid {
@@ -837,21 +1045,23 @@ textarea:focus-visible {
 .project-card {
     display: flex;
     flex-direction: column;
-    background-color: var(--background-white);
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     border: 1px solid var(--border-color);
     border-radius: 16px;
-    overflow: hidden;
     box-shadow: var(--shadow-md);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition: box-shadow 0.25s ease;
 }
 
 .project-card:hover {
-    transform: translateY(-4px);
     box-shadow: var(--shadow-xl);
 }
 
 .project-media {
     position: relative;
+    overflow: hidden;
+    border-radius: 15px 15px 0 0;
     aspect-ratio: 16 / 9;
     display: flex;
     align-items: center;
@@ -923,7 +1133,7 @@ textarea:focus-visible {
 
 /* Apps section */
 .apps {
-    background-color: var(--background-light);
+    background-color: var(--section-tint);
 }
 
 .apps-grid {
@@ -933,7 +1143,9 @@ textarea:focus-visible {
 }
 
 .app-card {
-    background-color: var(--background-white);
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     border: 1px solid var(--border-color);
     border-radius: 16px;
     padding: 1.75rem;
@@ -1060,7 +1272,7 @@ textarea:focus-visible {
 }
 
 .footer-links a:hover {
-    color: var(--primary-color);
+    color: var(--link-color);
     text-decoration: underline;
 }
 
@@ -1069,10 +1281,47 @@ textarea:focus-visible {
     font-size: 0.9rem;
 }
 
+.footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+.back-to-top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--primary-color);
+    border-radius: 8px;
+    color: var(--primary-color);
+    background: var(--surface);
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+html.dark-mode .back-to-top {
+    border-color: #60a5fa;
+    color: #60a5fa;
+}
+
+.back-to-top:hover,
+html.dark-mode .back-to-top:hover {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.back-to-top:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
 /* Subpages */
 .page-hero {
-    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
-    color: #fff;
+    background: transparent;
+    color: var(--text-dark);
     padding: 72px 0 56px;
     text-align: center;
 }
@@ -1081,12 +1330,16 @@ textarea:focus-visible {
     font-size: 2.6rem;
     line-height: 1.2;
     margin-bottom: 0.75rem;
+    background: linear-gradient(90deg, var(--hero-name-from), var(--hero-name-to));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
 .page-hero p {
     max-width: 720px;
     margin: 0 auto;
-    opacity: 0.92;
+    color: var(--text-light);
     font-size: 1.1rem;
 }
 
@@ -1096,19 +1349,25 @@ textarea:focus-visible {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    opacity: 0.85;
+    color: var(--primary-color);
     margin-bottom: 0.75rem;
+}
+
+html.dark-mode .page-hero .eyebrow {
+    color: #60a5fa;
 }
 
 .page-section {
     padding: 56px 0 80px;
-    background-color: var(--background-light);
+    background-color: var(--section-tint);
 }
 
 .page-card {
     max-width: 860px;
     margin: 0 auto;
-    background-color: var(--background-white);
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     border: 1px solid var(--border-color);
     border-radius: 16px;
     padding: 2.5rem;
@@ -1145,7 +1404,7 @@ textarea:focus-visible {
 .prose li { margin-bottom: 0.4rem; }
 .prose li p { margin: 0; }
 .prose strong { color: var(--text-dark); }
-.prose a { color: var(--primary-color); word-break: break-word; }
+.prose a { color: var(--link-color); word-break: break-word; text-underline-offset: 3px; }
 .prose a.btn-solid { color: #fff; text-decoration: none; }
 
 .toc {
@@ -1310,6 +1569,15 @@ textarea:focus-visible {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.project-shot {
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.project-shot .logo-tile--shot {
+    height: 62%;
 }
 
 @media (max-width: 1024px) {
@@ -1546,4 +1814,448 @@ textarea:focus-visible {
 @keyframes signup-pop {
     from { opacity: 0; transform: scale(0.85) translateY(12px); }
     to   { opacity: 1; transform: none; }
+}
+
+/* =====================================================================
+   Round 2 polish: hover glow, typing line, app badge/CTA/pills,
+   skill emoji animations. Shared colours first.
+   ===================================================================== */
+:root {
+    --link-color: #1d4ed8;
+    --glow-border: rgba(37, 99, 235, 0.55);
+    --glow-shadow: rgba(37, 99, 235, 0.28);
+}
+
+html.dark-mode {
+    --link-color: #93c5fd;
+    --glow-border: rgba(125, 190, 255, 0.6);
+    --glow-shadow: rgba(96, 165, 250, 0.35);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Hover glow: a thin glowing border plus a ring of lit blueprint lines just
+   outside the element. The ring is ::after, masked to the band between the
+   element's edge (content-box) and a soft oval. site.js sets --gx/--gy on
+   hover so the ring's lines sit exactly on the page grid, even while the
+   element is lifted. */
+.skill-card,
+.project-card,
+.app-card,
+.education-card,
+.contact-item,
+.info-tile,
+.btn,
+.btn-solid,
+.back-to-top,
+.cta-join {
+    position: relative;
+    isolation: isolate;
+}
+
+.skill-card::after,
+.project-card::after,
+.app-card::after,
+.education-card::after,
+.contact-item::after,
+.info-tile::after,
+.btn::after,
+.btn-solid::after,
+.back-to-top::after,
+.cta-join::after {
+    --ring: 28px;
+    content: '';
+    position: absolute;
+    inset: calc(var(--ring) * -1);
+    padding: var(--ring);
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        linear-gradient(var(--bp-glow-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bp-glow-line) 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-position: var(--gx, 0) var(--gy, 0);
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        radial-gradient(farthest-side, #000 78%, transparent 100%);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        radial-gradient(farthest-side, #000 78%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.btn::after,
+.btn-solid::after,
+.back-to-top::after,
+.cta-join::after {
+    --ring: 12px;
+}
+
+.skill-card:hover::after,
+.project-card:hover::after,
+.project-card:focus-within::after,
+.app-card:hover::after,
+.app-card:focus-within::after,
+.education-card:hover::after,
+.contact-item:hover::after,
+.info-tile:hover::after,
+.btn:hover::after,
+.btn:focus-visible::after,
+.btn-solid:hover::after,
+.btn-solid:focus-visible::after,
+.back-to-top:hover::after,
+.back-to-top:focus-visible::after,
+.cta-join:hover::after,
+.cta-join:focus-visible::after {
+    opacity: 1;
+}
+
+.skill-card,
+.project-card,
+.app-card,
+.education-card,
+.contact-item,
+.info-tile {
+    --lift: -4px;
+}
+
+.btn,
+.btn-solid,
+.back-to-top,
+.cta-join {
+    --lift: -2px;
+}
+
+/* Pop up a little on hover. */
+.skill-card:hover,
+.project-card:hover,
+.app-card:hover,
+.education-card:hover,
+.contact-item:hover,
+.info-tile:hover,
+.btn:hover,
+.btn-solid:hover,
+.back-to-top:hover,
+.cta-join:hover {
+    transform: translateY(var(--lift));
+}
+
+.skill-card:hover,
+.project-card:hover,
+.app-card:hover,
+.education-card:hover,
+.contact-item:hover,
+.info-tile:hover {
+    box-shadow: 0 0 0 1px var(--glow-border), 0 0 22px -6px var(--glow-shadow), var(--shadow-md);
+}
+
+.btn:hover,
+.btn:focus-visible,
+.btn-solid:hover,
+.btn-solid:focus-visible,
+.back-to-top:hover,
+.cta-join:hover,
+.cta-join:focus-visible {
+    box-shadow: 0 0 0 1px var(--glow-border), 0 0 18px -4px var(--glow-shadow);
+}
+
+.project-card,
+.app-card,
+.info-tile,
+.btn,
+.btn-solid,
+.back-to-top,
+.cta-join {
+    transition: transform 0.25s ease, box-shadow 0.3s ease, background-color 0.2s ease, color 0.2s ease, filter 0.25s ease;
+}
+
+/* Hero buttons with icons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn svg {
+    flex-shrink: 0;
+}
+
+/* Terminal-style typing line under the name */
+.hero-typed {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.15rem;
+    color: var(--text-dark);
+    min-height: 1.7em;
+    margin-bottom: 1rem;
+    animation: fadeInUp 0.8s ease 0.2s backwards;
+}
+
+.hero-typed .prompt {
+    color: var(--primary-color);
+    font-weight: 600;
+    margin-right: 0.35rem;
+}
+
+html.dark-mode .hero-typed .prompt {
+    color: #60a5fa;
+}
+
+.hero-typed .caret {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.15em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background-color: currentColor;
+    animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+    50% { opacity: 0; }
+}
+
+@media (max-width: 768px) {
+    .hero-typed {
+        font-size: 1rem;
+        min-height: 3.4em; /* longest phrase wraps to two lines */
+    }
+}
+
+/* My Apps: logo icons, Google Play badge, pill links, join CTA */
+.app-icon--img {
+    overflow: hidden;
+    background: none;
+}
+
+.app-icon--img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* App logo on a gradient panel: sized from the panel's height, and zoomed in
+   inside a rounded tile so the artwork fills it rather than its dark margin. */
+.logo-tile {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 22%;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.55);
+}
+
+.logo-tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.18);
+}
+
+.project-media .logo-tile--card {
+    height: 68%;
+    margin-bottom: 6%; /* keep clear of the MOBILE APP label */
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    line-height: 1.4;
+}
+
+.status-badge--play {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+html.dark-mode .status-badge--play {
+    background-color: rgba(34, 197, 94, 0.14);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.35);
+}
+
+.app-links {
+    gap: 0.5rem;
+}
+
+.app-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    color: var(--link-color);
+    font-weight: 600;
+    text-decoration: none;
+    background-color: var(--surface);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.app-links a:hover,
+.app-links a:focus-visible {
+    background-color: rgba(37, 99, 235, 0.1);
+    border-color: var(--glow-border);
+    box-shadow: 0 0 12px -4px var(--glow-shadow);
+    text-decoration: none;
+}
+
+.app-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+}
+
+.app-card a.cta-join {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.75rem 1.3rem;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%);
+    box-shadow: 0 8px 20px -10px rgba(13, 148, 136, 0.7);
+    overflow: visible;
+    transition: box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.cta-join:hover {
+    filter: brightness(1.06);
+}
+
+/* Shine sweep across the button every few seconds */
+.cta-join::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%) no-repeat;
+    background-size: 250% 100%;
+    background-position: 150% 0;
+    animation: cta-shine 4.5s ease-in-out infinite;
+}
+
+@keyframes cta-shine {
+    0%, 60% { background-position: 150% 0; }
+    100% { background-position: -50% 0; }
+}
+
+.cta-join .cta-arrow {
+    transition: transform 0.2s ease;
+}
+
+.cta-join:hover .cta-arrow {
+    transform: translateX(3px);
+}
+
+.app-card .cta-note {
+    font-size: 0.82rem;
+    color: var(--text-light);
+}
+
+/* Skill emoji animations: play on card hover, and once on scroll-in on
+   touch screens (site.js adds .is-visible). */
+.skill-icon {
+    display: inline-block;
+}
+
+.skill-card:hover .skill-icon,
+.skill-card.is-visible .skill-icon {
+    animation-duration: 1.1s;
+    animation-timing-function: ease-in-out;
+}
+
+.skill-card:hover .skill-icon[data-anim="orbit"],   .skill-card.is-visible .skill-icon[data-anim="orbit"]   { animation-name: skill-orbit; }
+.skill-card:hover .skill-icon[data-anim="drawers"], .skill-card.is-visible .skill-icon[data-anim="drawers"] { animation-name: skill-drawers; }
+.skill-card:hover .skill-icon[data-anim="buzz"],    .skill-card.is-visible .skill-icon[data-anim="buzz"]    { animation-name: skill-buzz; animation-duration: 0.7s; }
+.skill-card:hover .skill-icon[data-anim="float"],   .skill-card.is-visible .skill-icon[data-anim="float"]   { animation-name: skill-float; animation-duration: 2s; }
+.skill-card:hover .skill-icon[data-anim="slither"], .skill-card.is-visible .skill-icon[data-anim="slither"] { animation-name: skill-slither; animation-duration: 1.3s; }
+.skill-card:hover .skill-icon[data-anim="pop"],     .skill-card.is-visible .skill-icon[data-anim="pop"]     { animation-name: skill-pop; animation-duration: 0.6s; }
+.skill-card:hover .skill-icon[data-anim="spin"],    .skill-card.is-visible .skill-icon[data-anim="spin"]    { animation-name: skill-spin; animation-duration: 0.9s; }
+.skill-card:hover .skill-icon[data-anim="typing"],  .skill-card.is-visible .skill-icon[data-anim="typing"]  { animation-name: skill-typing; animation-duration: 0.9s; }
+.skill-card:hover .skill-icon[data-anim="wave"],    .skill-card.is-visible .skill-icon[data-anim="wave"]    { animation-name: skill-wave; }
+
+@keyframes skill-orbit {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(147, 51, 234, 0)); }
+    50% { transform: scale(1.12); filter: drop-shadow(0 0 12px rgba(147, 51, 234, 0.7)); }
+}
+
+@keyframes skill-drawers {
+    0%, 100% { transform: translateY(0); }
+    20% { transform: translateY(-6px); }
+    40% { transform: translateY(0); }
+    60% { transform: translateY(-3px); }
+    80% { transform: translateY(0); }
+}
+
+@keyframes skill-buzz {
+    0%, 100% { transform: translateX(0) rotate(0); }
+    15%, 45%, 75% { transform: translateX(-3px) rotate(-4deg); }
+    30%, 60%, 90% { transform: translateX(3px) rotate(4deg); }
+}
+
+@keyframes skill-float {
+    0%, 100% { transform: translate(0, 0); }
+    33% { transform: translate(6px, -6px); }
+    66% { transform: translate(-6px, -3px); }
+}
+
+@keyframes skill-slither {
+    0%, 100% { transform: skewX(0) rotate(0); }
+    25% { transform: skewX(10deg) rotate(-6deg); }
+    50% { transform: skewX(-8deg) rotate(5deg); }
+    75% { transform: skewX(6deg) rotate(-3deg); }
+}
+
+@keyframes skill-pop {
+    0% { transform: scale(1); }
+    35% { transform: scale(0.8); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+@keyframes skill-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes skill-typing {
+    0%, 100% { transform: translateY(0); }
+    10%, 30%, 50%, 70% { transform: translateY(-3px); }
+    20%, 40%, 60%, 80% { transform: translateY(0); }
+}
+
+@keyframes skill-wave {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(-12deg); }
+    40% { transform: rotate(10deg); }
+    60% { transform: rotate(-8deg); }
+    80% { transform: rotate(5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skill-icon,
+    .cta-join::before,
+    .hero-typed .caret {
+        animation: none !important;
+    }
 }
