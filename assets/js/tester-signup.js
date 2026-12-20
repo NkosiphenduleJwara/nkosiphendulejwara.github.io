@@ -25,6 +25,72 @@
         if (el.tagName === 'A') el.href = 'mailto:' + fallbackEmail;
     });
 
+    // ---- pop-up + confetti, for NEW sign-ups only ----
+    // Extra thank-you line per app (keyed by the form's data-app).
+    var THANKS = {
+        optigainz: 'Thanks for joining, enjoy the gainz! 💪'
+    };
+
+    function celebrate(messageHtml, app) {
+        var dialog = document.getElementById('signupDialog');
+        if (!dialog || typeof dialog.showModal !== 'function') return; // inline status still shows
+        dialog.querySelector('[data-dialog-message]').innerHTML = messageHtml;
+        var thanks = dialog.querySelector('[data-dialog-thanks]');
+        thanks.textContent = THANKS[app] || '';
+        thanks.hidden = !THANKS[app];
+        dialog.showModal();
+        dialog.addEventListener('click', function onBackdrop(e) {
+            if (e.target === dialog) { dialog.close(); dialog.removeEventListener('click', onBackdrop); }
+        });
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            confetti(dialog.querySelector('.confetti-canvas'));
+        }
+    }
+
+    function confetti(canvas) {
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        var dpr = window.devicePixelRatio || 1;
+        var w = canvas.width = innerWidth * dpr;
+        var h = canvas.height = innerHeight * dpr;
+        var colors = ['#2563eb', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#a855f7'];
+        var pieces = [];
+        // Two bursts from the bottom corners, aimed up and inwards.
+        [[0.1, -1], [0.9, 1]].forEach(function (src) {
+            for (var i = 0; i < 90; i++) {
+                var angle = (-Math.PI / 2) + src[1] * -(0.15 + Math.random() * 0.55);
+                var speed = (14 + Math.random() * 12) * dpr;
+                pieces.push({
+                    x: w * src[0], y: h,
+                    vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+                    size: (6 + Math.random() * 6) * dpr,
+                    rot: Math.random() * Math.PI, vrot: (Math.random() - 0.5) * 0.3,
+                    color: colors[(Math.random() * colors.length) | 0],
+                    life: 0
+                });
+            }
+        });
+        var start = performance.now();
+        (function frame(now) {
+            ctx.clearRect(0, 0, w, h);
+            var alive = false;
+            pieces.forEach(function (p) {
+                p.vy += 0.35 * dpr;          // gravity
+                p.vx *= 0.99; p.vy *= 0.99;  // drag
+                p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+                if (p.y < h + 40) alive = true;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                ctx.restore();
+            });
+            if (alive && now - start < 6000) requestAnimationFrame(frame);
+            else ctx.clearRect(0, 0, w, h);
+        })(start);
+    }
+
     var forms = document.querySelectorAll('form[data-tester-signup]');
     Array.prototype.forEach.call(forms, function (form) {
         var status = form.querySelector('.form-status');
@@ -91,11 +157,10 @@
                 .then(function (json) {
                     if (!json || !json.ok) throw new Error((json && json.error) || 'failed');
                     var optIn = document.getElementById('optInLink');
-                    setStatus('success', (json.duplicate
-                        ? '✅ You were already on the list. '
-                        : '✅ You\'re on the list! ') +
-                        'I\'ll email you once you\'ve been added in Google Play' +
-                        (optIn ? ', then use <a href="' + optIn.href + '" target="_blank" rel="noopener noreferrer">the tester link</a> to join.' : '.'));
+                    var next = 'I\'ll email you once you\'ve been added in Google Play' +
+                        (optIn ? ', then use <a href="' + optIn.href + '" target="_blank" rel="noopener noreferrer">the tester link</a> to join.' : '.');
+                    setStatus('success', (json.duplicate ? '✅ You were already on the list. ' : '✅ You\'re on the list! ') + next);
+                    if (!json.duplicate) celebrate(next, payload.app);
                     form.reset();
                 })
                 .catch(function (err) {

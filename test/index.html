@@ -101,6 +101,20 @@
             </div>
         </div>
     </section>
+
+    <!-- Shown by tester-signup.js after a NEW sign-up only (not a repeat). -->
+    <dialog class="signup-dialog" id="signupDialog" aria-labelledby="signupDialogTitle">
+        <canvas class="confetti-canvas" aria-hidden="true"></canvas>
+        <div class="signup-dialog-card">
+            <div class="signup-dialog-icon" aria-hidden="true">🎉</div>
+            <h2 id="signupDialogTitle">You're on the list!</h2>
+            <p data-dialog-message></p>
+            <p class="signup-dialog-thanks" data-dialog-thanks hidden></p>
+            <form method="dialog">
+                <button type="submit" class="delete-account-btn">Let's go</button>
+            </form>
+        </div>
+    </dialog>
     </main>
 
     <footer class="footer">
