@@ -38,7 +38,7 @@ python3 -m json.tool .well-known/apple-app-site-association
 
 ## Architecture
 
-- **Pages share no template.** The `<head>`, navbar and footer are copied into every HTML file. When you change the nav, footer, meta pattern or theme snippet, update `index.html`, `404.html`, `privacy-policy/`, `delete-account/`, `support/` and `projects/*/`. Add new pages to `sitemap.xml`.
+- **Pages share no template.** The `<head>`, navbar and footer are copied into every HTML file. When you change the nav, footer, meta pattern or theme snippet, update `index.html`, `404.html`, `privacy-policy/`, `delete-account/`, `support/`, `test/` and `projects/*/`. Add new pages to `sitemap.xml`.
 - **Theming**: colours are CSS custom properties on `:root`, overridden by `html.dark-mode`. An inline snippet in each `<head>` applies the saved or system theme before paint. `site.js` toggles the theme, saves it in `localStorage['theme']` and fires a `themechange` event, which `forms.js` uses to re-render hCaptcha. New components must use the CSS variables so they follow dark mode.
 - **Navigation**: the navbar collapses into the hamburger menu at ≤1024px. `.nav-brand` has `order: -2` there so it stays on the left.
 - **Forms** (`assets/js/forms.js` + `assets/js/config.js`): every `<form data-web3forms>` posts JSON to Web3Forms.
@@ -48,6 +48,7 @@ python3 -m json.tool .well-known/apple-app-site-association
   - `?app=<id|bundle id>` preselects `select[data-app-select]` by option `value` or `data-aliases`.
   - Setup and the captcha walkthrough are in `docs/forms-and-captcha-guide.md`.
   - hCaptcha is not in the page HTML. `forms.js` injects it after consent.
+- **Closed-test sign-up** (`/test/`, `assets/js/tester-signup.js`): `<form data-tester-signup>` posts a Play Store email as `text/plain` JSON to a Google Apps Script web app (`testerSignupUrl` in `config.js`), which appends it to a Google Sheet. It falls back to `mailto:` while the URL is a `YOUR_...` placeholder. Script code and the Play Console CSV steps are in `docs/closed-testing-signup.md`.
 - **Apps registry**: no single source. When you add an app, update the `<option>` list in **both** `delete-account/index.html` and `support/index.html`, add a card to `#apps` in `index.html`, and add its entry to the AASA file if it uses Universal Links.
 - **LinkedIn updates**: `assets/js/linkedin-posts.js` holds `LINKEDIN_POSTS` (newest first: `urn` plus a fixed iframe `height`) and renders them into `#postsGrid`. LinkedIn has no public feed API, so posts are added by hand.
 - **404.html** doubles as the web fallback for Universal Link paths (`/book`, `/rewards`, `/stores`). It switches its message when the path matches one of them. Keep that regex in sync with the AASA `components`.

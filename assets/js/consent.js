@@ -15,7 +15,7 @@
  */
 (function () {
     var KEY = 'popia-consent';
-    var NOTICE_VERSION = 1;
+    var NOTICE_VERSION = 2;
     var MAX_AGE_DAYS = 365;
     var memory = null; // fallback when storage is blocked
     var banner = null;
